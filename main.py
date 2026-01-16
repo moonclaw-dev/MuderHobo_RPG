@@ -105,9 +105,16 @@ class Stat_Block:
         if all != False and modifer != True:
             return list(self.principal_values.keys())
         try:
-            if modifer:
-                return str(list(self.modifiers.keys())[x])
-            return str(list(self.principal_values.keys())[x])
+            if all == False:
+                if modifer == True:
+                    return str(list(self.modifiers.keys())[x])
+                elif modifer != True:
+                    return str(list(self.principal_values.keys())[x])
+            else:
+                if modifer == True:
+                    return str(list(self.modifiers.keys())[x])
+                elif modifer != True:
+                    return str(list(self.principal_values.keys())[x])
         except IndexError:
             return None
     def get_stats_singular(self, search): #returns the stat value of the input Key

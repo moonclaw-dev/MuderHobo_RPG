@@ -102,22 +102,20 @@ class Stat_Block:
         ### Stats ==> (becomes) ==> Base values
 
     def keys(self,x=0, all=False, modifer=True):
-        if all != False and modifer != True:
-            return list(self.principal_values.keys())
         try:
-            if all == False:
-                if modifer == True:
+            if not all:
+                if modifer:
                     return str(list(self.modifiers.keys())[x])
-                elif modifer != True:
+                elif not modifer:
                     return str(list(self.principal_values.keys())[x])
             else:
-                if modifer == True:
+                if modifer:
                     return str(list(self.modifiers.keys())[x])
-                elif modifer != True:
+                elif not modifer:
                     return str(list(self.principal_values.keys())[x])
         except IndexError:
             return None
-        
+
     def get_stats_singular(self, search): #returns the stat value of the input Key
         search = str(search)
         if search in self.stats:     # Error prevention: Stat doesn't exist in STATS! - gud job past Connor-a-old-man.
@@ -137,11 +135,15 @@ class Stat_Block:
         print( self.get_stats_singular('ATCK') + self.modifiers['ATCK'] )
         self.stats[self.keys()] = 0
         temp = {}
+        print("DEBUG:", self.keys(x=abs(1 - 1)))
+        print("DEBUG:", self.keys(x=abs(0 - 1)))
+        print("DEBUG:", self.keys(x=abs(-1 - 1)))
+
         for i in range(len(self.keys(all=True))):
-            print(self.principal_values)
-            temp[self.keys(all=True)]   =       self.principal_values[f"{self.keys(x=abs(i-1))}"] + self.modifiers[f"{self.keys(x=abs(i-1))}"]
+            temp[self.keys(all=True)]   =       self.principal_values[self.keys(x=abs(i-1))] + self.modifiers[self.keys(x=abs(i-1))]
+            print(i)
         if self.get_stats == temp:
-            print("They equal")
+            print("They equal.")
         # Currently incapable of using stats that do not exist in PRINCIPAL Values
 
         return self.stats

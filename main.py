@@ -117,6 +117,7 @@ class Stat_Block:
                     return str(list(self.principal_values.keys())[x])
         except IndexError:
             return None
+        
     def get_stats_singular(self, search): #returns the stat value of the input Key
         search = str(search)
         if search in self.stats:     # Error prevention: Stat doesn't exist in STATS! - gud job past Connor-a-old-man.

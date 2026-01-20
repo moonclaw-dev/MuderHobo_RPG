@@ -135,9 +135,9 @@ class Stat_Block:
         print( self.get_stats_singular('ATCK') + self.modifiers['ATCK'] )
         self.stats[self.keys()] = 0
         temp = {}
-        print("DEBUG:", self.keys(x=abs(1 - 1)))
-        print("DEBUG:", self.keys(x=abs(0 - 1)))
-        print("DEBUG:", self.keys(x=abs(-1 - 1)))
+        print("DEBUG:", self.keys(x=abs(1 - 1))) # 0
+        print("DEBUG:", self.keys(x=abs(0 - 1))) # 1
+        print("DEBUG:", self.keys(x=abs(-1 - 1))) # 2
 
         for i in range(len(self.keys(all=True))):
             temp[self.keys(all=True)]   =       self.principal_values[self.keys(x=abs(i-1))] + self.modifiers[self.keys(x=abs(i-1))]

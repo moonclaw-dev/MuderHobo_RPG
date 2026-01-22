@@ -14,32 +14,36 @@ Slist = ("ATCK", "DEF", "HP", "MAXHP")
 #           0    1        2        3    4
 
 class Stat_Block:
-    def __init__(self, Slist):
+    def __init__(self, Slist, base_values ):
         # Principle = base stats no changes
         #   >  Dual function as including Default values (IE: presets)
         # Stats is actual values and display
         #   >  Stats; includes modifiers and can be edited through the class itself by changing its modifiers
 
 
-
-
         # Keys for the Principal_values{} are to be pulled from.... (Slist; external input)
         self.principal_values = {}
         self.modifiers = {}
-        self.principal_values.setdefault(Slist[0],0)
-        self.principal_values.setdefault(Slist[1],0)
+        self.stats = {}
+        self.principal_values.setdefault(Slist[0],base_values[0])
+        self.principal_values.setdefault(Slist[1],base_values[1])
         # What it should be: (EX has ATCK + DEF by default) { "ATCK" : 5 , "DEF", 7 }
         # > Basically a constant amongst all Statblocks
 
 
         # to seperate principle values'; values
-        def keys(x = 1, all = False, modifer = False):
-            if all != False and modifer != True:
-                return list(self.principal_values.keys())
+        def keys( x=0, all=False, modifer=False):
             try:
-                if modifer:
-                    return str(list(self.modifiers.keys())[x])
-                return str(list(self.principal_values.keys())[x])
+                if not all:
+                    if modifer:
+                        return str(list(self.modifiers.keys())[x])
+                    elif not modifer:
+                        return str(list(self.principal_values.keys())[x])
+                else:
+                    if modifer:
+                        return list(self.modifiers.keys())
+                    elif not modifer:
+                        return list(self.principal_values.keys())
             except IndexError:
                 return None
 
@@ -60,7 +64,6 @@ class Stat_Block:
                 #Floating-point, positive number
             except:
                 return None
-
         def converse_of_cut(i = 900):
             if isinstance(i, str): #if it is a string and not a INT or is a
                 return None
@@ -81,21 +84,24 @@ class Stat_Block:
         #||Example / translation||     "ATCK"  :     Reverse of --> INT(900) + principal_values "ATC"{0}
         # self.modifiers =               {keys(0) : cut("1i900") + self.principal_values[keys(0)]}
                                         # ^^^^ Combines CT_value and PRINCIPAL_VALUES as the 'values'
-        for i in range(len(keys(all=True))):
-            self.modifiers[f"{keys(all=True)[i]}"] = 0
 
-        self.modifiers[f"{self.keys(0)}"] = ( cut("1i900") + int( self.principal_values[keys(0)]) )
+
+        #This whole thing adds all keys into each dictionary and sets their values to 0
+        self.modifiers.update(dict.fromkeys(keys(all=True), [0,0,0,0]))
+        self.stats.update(dict.fromkeys(keys(all=True), 0))
+
+
+        self.modifiers[self.keys(1)][0] = ( cut("1i900") + int( self.principal_values[keys(0)]) )
         # Modifiers - [ Creation Stage ]
         # {statistic name}, [modifiers]}
 
         #Estavlish stats based on principle values
-        #Modifier's updates and changes for specifications handled by its classes
+        #Modifier's updates and changes (Not literally) principal values as reflected by stats
 
-        print(self.modifiers)
 
-        self.stats = {}
         for i in range(len(keys(all=True))):
-            self.stats[f"{keys(all=True)[i]}"]      =       self.principal_values[list(keys(all=True))[i]] + self.modifiers[list(keys(all=True))[i]]
+            print(list(self.modifiers[keys(x=abs(i-1))])[0])
+            self.stats[keys(x=abs(i-1))]      =       self.principal_values[keys(x=abs(i-1))] + list(self.modifiers[keys(x=abs(i-1))])[0]
         # print(self.stats)
 
         # takes all PV's and appends or updates Stats to equal it
@@ -110,41 +116,100 @@ class Stat_Block:
                     return str(list(self.principal_values.keys())[x])
             else:
                 if modifer:
-                    return str(list(self.modifiers.keys())[x])
+                    return list(self.modifiers.keys())
                 elif not modifer:
-                    return str(list(self.principal_values.keys())[x])
+                    return list(self.principal_values.keys())
         except IndexError:
+            return None # Changes:: modifier has been set to be True by default ||
+    def cut(self, i="P900"):
+        try:
+            if i[0:1] == 'N':
+                return int(-1 * int(i[2:len(i)]))
+            # negative value if it starts with 0
+            elif i[0:1] == 'P':
+                return int(i[2:len(i)])
+            # remains a positive integer and removes everything after the Split
+            elif i[0:4] == 'Fneg' or i[0:4] == 'fneg':
+                return float(-1 * float(i[5:len(i)]))
+            # Floating-point, negative number
+            elif i[0:4] == 'Fpos' or i[0:4] == 'fpos':
+                return float(i[5:len(i)])
+            # Floating-point, positive number
+        except:
+            try:
+                return self.cut(self.converse_of_cut(i))
+            except:
+                return None
+    def converse_of_cut(self, i=900):
+        if isinstance(i, str):  # if it is a string and not a INT or is a
             return None
+        try:
+            if isinstance(i, float):  # if it is a floating point, or decimal
+                if i >= 0:
+                    return f"Fpos{i}"  # if it is a floating point(decimal), AND it is positive will return a positive type Formatted string
+                elif i < 0:
+                    return f"Fneg{i}"  # if it is a floating point(decimal), AND it is negative will return a negative type Formatted string
+            else:  # whole numbers
+                if i >= 0:
+                    return f"P{i}"  # returns a positive type Formatted string
+                elif i < 0:
+                    return f"N{i}"  # returns a negative type Formatted string
+        except FloatingPointError:
+            return None
+
+    ### Copied over and slightly adjusted to suit the entirety of the class
 
     def get_stats_singular(self, search): #returns the stat value of the input Key
         search = str(search)
         if search in self.stats:     # Error prevention: Stat doesn't exist in STATS! - gud job past Connor-a-old-man.
             return self.stats[search]
     def get_stats(self):
-
         return self.stats
+    def resolve_modifiers(self,search, advanced=False, * ,index = None,all=False):
+        try:
+            if advanced and all:
+                return self.modifiers[self.keys(modifer=True,all=True)]
+            else:
+                return self.modifiers[search]
+        except IndexError:
+            raise IndexError(f"Index {index} out of range")
+
+
+
 
 
 
     # everything Above is  ~ *somewhat* ~ Completed (For now)
-    # NOTE: modifiers are not yet applied, only base stats affect Stats
     # Also: Keys; henceforth returns Modifier keys by default instead of PV's
 
 
 
-    def stats_update(self):
-        print( self.get_stats_singular('ATCK') + self.modifiers['ATCK'] )
-        self.stats[self.keys()] = 0
-        temp = {}
-        print("DEBUG:", self.keys(x=abs(1 - 1))) # 0
-        print("DEBUG:", self.keys(x=abs(0 - 1))) # 1
-        print("DEBUG:", self.keys(x=abs(-1 - 1))) # 2
+    def stats_update(self, multiplication=True):
+        temp = {} # Initializes placeholder
+        self.modifiers[self.keys(0)] = self.converse_of_cut(0.588)
+        [self.converse_of_cut(0),self.converse_of_cut(0), self.converse_of_cut(0), self.converse_of_cut(0)]
 
-        for i in range(len(self.keys(all=True))):
-            temp[self.keys(all=True)]   =       self.principal_values[self.keys(x=abs(i-1))] + self.modifiers[self.keys(x=abs(i-1))]
-            print(i)
-        if self.get_stats == temp:
-            print("They equal.")
+
+        if multiplication:
+            for i in range(len(self.keys(all=True))):
+                temp[self.keys(i)]   =       self.principal_values[self.keys(x=abs(i-1))] * self.cut(self.modifiers[self.keys(x=abs(i-1))])
+                print(" Multiplication output: ", temp[self.keys(i)])
+        # in progress ___________________     ------     ___________________
+
+
+
+
+
+
+
+
+            # Pemdas ***MDAS*** Multi, divise, add, subtract
+
+
+        self.stats[self.keys()] = 0 # Set all Stats to 0, while Temp holds onto all previous values
+        # Expression solving IN PROGRESS ____________________________-
+
+
         # Currently incapable of using stats that do not exist in PRINCIPAL Values
 
         return self.stats
@@ -157,9 +222,9 @@ class Stat_Block:
         #  WIP -- WIP -- WIP -- WIP -- WIP -- WIP -- WIP --
 
     def edit_modifier_singular(self, should_return_currentVAL = False, modifier=None):
-        if should_return_currentVAL == True:
+        if should_return_currentVAL:
             return self.modifiers[modifier]
-        return
+        return None
         #  WIP -- WIP -- WIP -- WIP -- WIP -- WIP -- WIP --
     def edit_modifier_enmasse(self, Sections , should_return_currentVAL = False):
         #Sections = a list of STATS and their values ( can include addition/subtraction )
@@ -181,7 +246,7 @@ class Stat_Block:
         return
 
 
-p = Stat_Block(Slist)
+p = Stat_Block(Slist, [1,1])
 print(p.get_stats(), "P.print")
 print(p.stats_update())
 
@@ -201,17 +266,22 @@ print(p.stats_update())
 
 
 
-# Create the modification functions for Modifiers
+
 # Allow the stats to 'Update' every time Modifiers are changed
 # Always add a blank value or set a default upon adding a new SLIST stat into the modifiers
-# Allow update to function even if STATS does not yet include a new KEY if added into MODIFIERS but unimplemented in PRINCIPLE VALUEs
-
+# When Modifiers gains new keys (new stat || types) also require the principal values for the new stat, and add the new key to Stats
+# add multiplicative, divisive, additive, and subtractive SPACERS that function in converse_of_cut
 
 
 
 
 
 # Completed
+
+#    1.20.2026 (January 20, 2026)
+
+# Fixed the 'first' keys function to be lists when outputting all keys instead of a hot mess of strings.
+
 #    1.07.2026 (January 7, 2026) -------------
 
 # Rewrote some notes

@@ -120,7 +120,8 @@ class Stat_Block:
         search = str(search)
         if search in self.stats:     # Error prevention: Stat doesn't exist in STATS! - gud job past Connor-a-old-man.
             return self.stats[search]
-    def get_stats(self):  #Return all stats
+    def get_stats(self):
+
         return self.stats
 
 

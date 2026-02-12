@@ -190,15 +190,58 @@ class Stat_Block:
         [self.converse_of_cut(0),self.converse_of_cut(0), self.converse_of_cut(0), self.converse_of_cut(0)]
 
 
-        if multiplication:
-            for i in range(len(self.keys(all=True))):
-                temp[self.keys(i)]   =       self.principal_values[self.keys(x=abs(i-1))] * self.cut(self.modifiers[self.keys(x=abs(i-1))])
-                print(" Multiplication output: ", temp[self.keys(i)])
-        # in progress ___________________     ------     ___________________
+    def edit_modifier_enmasse(self, __dict__ = dict): ### Don't forget to turn me off
+        
 
 
 
-
+        # output,temp = [],[]
+    #
+    #         if should_return_currentVAL:
+    #             output.append(self.modifiers)
+    #         # Sections = a list of STATS and their values ( can include addition and multiplication )
+    #         try:
+    #             SK = Sections.keys()
+    #             only_in_d1 = SK - self.keys(modifer=True, all=True)
+    #             only_in_d2 = self.keys(modifer=True, all=True) - SK
+    #             both_in_d1_and_d2 = set(self.keys(modifer=True, all=True)) & SK
+    #
+    #             if comparison:
+    #                 print(f"Keys that can only found in Sections: {only_in_d1}, and the keys only found in Modifiers: {only_in_d2}, finally the keys that are shown in both: {both_in_d1_and_d2}")
+    #
+    #             for k in list(SK): # make normal integers be placed in temp, ie sections(simplified) { 0 , [5,2], 9, 19, 20 } ====>>> temp = [ 0, False, 9, 19, 20 ]
+    #                 if not isinstance(Sections[k],list): # For single values without list tyoe values.
+    #                     temp.append(Sections[k])
+    #                 else:
+    #                     temp.append(False) # just spacing
+    #
+    #             for i in range(len(temp)): # Edits modifiers to become full integers where applicable
+    #                 print(f"{i}  temp is: {temp}   Sk is {SK}")
+    #                 if i:
+    #                     PLACEHOLDER = int(temp[i])
+    #                     if PLACEHOLDER and Slist[i] in Sections.keys():
+    #                         print(True)
+    #                         self.modifiers[self.keys(i,modifer=True)] = self.converse_of_cut(PLACEHOLDER)
+    #                     elif set(self.keys(modifer=True,all=True)) & set(temp):
+    #                         continue
+    #                 else:
+    #                     Slist.append(list(SK)[i])
+    #                     print(Slist)
+    #
+    #
+    #             for k in both_in_d1_and_d2:# Modifies the shared stats into lists.
+    #                 if isinstance(Sections[k],list) and len(Sections[k]) == 2:
+    #                     self.modifiers[k] = [self.converse_of_cut(Sections[k][0]), self.converse_of_cut(Sections[k][1])]
+    #
+    #                 print(self.modifiers)
+    #
+    #             print(list(SK))
+    #
+    #
+    #             output.append(self.modifiers)
+    #             return output
+    #         except TypeError:
+    #             return f"TypeError: {TypeError}"
 
 
 

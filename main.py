@@ -168,7 +168,9 @@ class Stat_Block:
                     self.principal_values[i] = 0
 
             for key in keys:
+                print(f"key: {key}\npv is: {self.principal_values}Mods:  {self.modifiers}")
                 pv = self.principal_values[key]
+
                 mods = self.modifiers[key]
 
                 # UNSOLVED VALUES

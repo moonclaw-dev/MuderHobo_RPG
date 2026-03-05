@@ -1,4 +1,5 @@
 import math
+from logging import exception
 
 #Make some classes
 
@@ -10,8 +11,18 @@ import math
 
 
 #Will include all types of stats in the game for referencing and input
-Slist = ("ATCK", "DEF", "HP", "MAXHP")
+Slist = ["ATCK", "DEF", "HP", "MAXHP"]
 #           0    1        2        3    4
+
+
+def add(x1,x2):
+    return x1 + x2
+def mult(x1,x2):
+    return x1 * x2
+def subtr(x1,x2):
+    return x1 - x2
+def divide(x1,x2):
+    return x1/x2
 
 class Stat_Block:
     def __init__(self, Slist, base_values ):
@@ -25,8 +36,10 @@ class Stat_Block:
         self.principal_values = {}
         self.modifiers = {}
         self.stats = {}
-        self.principal_values.setdefault(Slist[0],base_values[0])
-        self.principal_values.setdefault(Slist[1],base_values[1])
+        self.principal_values.setdefault(Slist[0],base_values[0]) #ATCk
+        self.principal_values.setdefault(Slist[1],base_values[1]) #DEF
+        self.principal_values.setdefault(Slist[2],base_values[2]) #HP
+        self.principal_values.setdefault(Slist[3], base_values[3]) #MAXHP
         # What it should be: (EX has ATCK + DEF by default) { "ATCK" : 5 , "DEF", 7 }
         # > Basically a constant amongst all Statblocks
 
@@ -46,8 +59,6 @@ class Stat_Block:
                         return list(self.principal_values.keys())
             except IndexError:
                 return None
-
-
         def cut(i = "0i900"):
             try:
                 if i[0:1] == '0':
@@ -64,22 +75,6 @@ class Stat_Block:
                 #Floating-point, positive number
             except:
                 return None
-        def converse_of_cut(i = 900):
-            if isinstance(i, str): #if it is a string and not a INT or is a
-                return None
-            try:
-                if isinstance(i, float):  # if it is a floating point, or decimal
-                    if i >= 0:
-                        return f"Fpos{i}"  # if it is a floating point(decimal), AND it is positive will return a positive type Formatted string
-                    elif i < 0:
-                        return f"Fneg{i}"  # if it is a floating point(decimal), AND it is negative will return a negative type Formatted string
-                else: #whole numbers
-                    if i >= 0:
-                        return f"1X{i}" # returns a positive type Formatted string
-                    elif i < 0:
-                        return f"0X{i}" # returns a negative type Formatted string
-            except FloatingPointError:
-                return None
 
         #||Example / translation||     "ATCK"  :     Reverse of --> INT(900) + principal_values "ATC"{0}
         # self.modifiers =               {keys(0) : cut("1i900") + self.principal_values[keys(0)]}
@@ -87,22 +82,20 @@ class Stat_Block:
 
 
         #This whole thing adds all keys into each dictionary and sets their values to 0
-        self.modifiers.update(dict.fromkeys(keys(all=True), [0,0,0,0]))
+        self.modifiers.update(dict.fromkeys(Slist, [self.converse_of_cut(0),self.converse_of_cut(0)]))
         self.stats.update(dict.fromkeys(keys(all=True), 0))
 
 
-        self.modifiers[self.keys(1)][0] = ( cut("1i900") + int( self.principal_values[keys(0)]) )
+        # self.modifiers[self.keys(1)][0] = self.converse_of_cut( cut("1i900") + int( self.principal_values[self.keys(0)]) )
         # Modifiers - [ Creation Stage ]
         # {statistic name}, [modifiers]}
 
-        #Estavlish stats based on principle values
+        #Establish stats based on principle values
         #Modifier's updates and changes (Not literally) principal values as reflected by stats
 
 
         for i in range(len(keys(all=True))):
-            print(list(self.modifiers[keys(x=abs(i-1))])[0])
-            self.stats[keys(x=abs(i-1))]      =       self.principal_values[keys(x=abs(i-1))] + list(self.modifiers[keys(x=abs(i-1))])[0]
-        # print(self.stats)
+            self.stats[self.keys(x=abs(i-1))]      =       self.principal_values[self.keys(x=abs(i-1))] + self.resolve_modifiers(self.keys(x=abs(i-1)))
 
         # takes all PV's and appends or updates Stats to equal it
         ### Stats ==> (becomes) ==> Base values
@@ -121,28 +114,27 @@ class Stat_Block:
                     return list(self.principal_values.keys())
         except IndexError:
             return None # Changes:: modifier has been set to be True by default ||
-    def cut(self, i="P900"):
+    def cut(self, i="P0"):
         try:
-            if i[0:1] == 'N':
-                return int(-1 * int(i[2:len(i)]))
-            # negative value if it starts with 0
-            elif i[0:1] == 'P':
-                return int(i[2:len(i)])
-            # remains a positive integer and removes everything after the Split
-            elif i[0:4] == 'Fneg' or i[0:4] == 'fneg':
-                return float(-1 * float(i[5:len(i)]))
-            # Floating-point, negative number
-            elif i[0:4] == 'Fpos' or i[0:4] == 'fpos':
-                return float(i[5:len(i)])
-            # Floating-point, positive number
-        except:
+            if i[0] == 'N': # negative value if it starts with N
+                return int(-1 * int(i[1:len(i)]))
+
+            elif i[0] == 'P': # remains a positive integer and returns everything after the Split
+                return int(i[1:len(i)])
+
+            elif i[0:3] == 'Fneg' or i[0:3] == 'fneg':
+                return float(-1 * float(i[3:len(i)])) # Floating-point, negative number
+
+            elif i[0:3] == 'Fpos' or i[0:3] == 'fpos': # Floating-point, positive number
+                return float(i[3:len(i)])
+        except TypeError or ValueError:
             try:
-                return self.cut(self.converse_of_cut(i))
-            except:
-                return None
+                return self.cut(self.converse_of_cut(int(i)))
+            except ValueError:
+                return exception(f"This value is Emo: {ValueError}")
     def converse_of_cut(self, i=900):
         if isinstance(i, str):  # if it is a string and not a INT or is a
-            return None
+            return exception(TypeError)
         try:
             if isinstance(i, float):  # if it is a floating point, or decimal
                 if i >= 0:
@@ -155,7 +147,7 @@ class Stat_Block:
                 elif i < 0:
                     return f"N{i}"  # returns a negative type Formatted string
         except FloatingPointError:
-            return None
+            return f"FloatingPointError: {FloatingPointError}"
 
     ### Copied over and slightly adjusted to suit the entirety of the class
 
@@ -165,15 +157,58 @@ class Stat_Block:
             return self.stats[search]
     def get_stats(self):
         return self.stats
-    def resolve_modifiers(self,search, advanced=False, * ,index = None,all=False):
+    def resolve_modifiers(self,search, advanced=False, * ,index = None,All=False):
         try:
-            if advanced and all:
-                return self.modifiers[self.keys(modifer=True,all=True)]
-            else:
-                return self.modifiers[search]
-        except IndexError:
-            raise IndexError(f"Index {index} out of range")
+            keys = self.keys(modifer=True, all=True) if All else [search]
+            results = []
 
+            # fix Principal values
+            if set(Slist) != self.keys(modifer=False, all=True) and All:
+                for i in set(Slist) - set(self.keys(modifer=False, all=True)):
+                    self.principal_values[i] = 0
+
+            for key in keys:
+                pv = self.principal_values[key]
+                mods = self.modifiers[key]
+
+                # UNSOLVED VALUES
+                if advanced: #Singular value
+                    value = self.modifiers[key]
+                    if index is not None: #Check inside singular value
+                        value = value[index]
+                    return value
+
+                # SOLVED VALUES
+                else:
+                    if not All: #singular value
+                        if isinstance(mods,list):
+                            return (self.cut(mods[0]) * pv) + self.cut(mods[1])
+                        else:
+                            print("AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHh line 187")
+                    elif isinstance(mods,list): #All values
+                        if mods[1] != "P0":
+                            value = (
+                                    (pv * self.cut(i=mods[0]) )
+                                    + self.cut(i=mods[1])
+                            )
+                        else:
+                            print(f"SOmething BRo0k3n! in B00kl#n")
+                        results.append(value)
+                    else:
+                        results.append(pv + self.cut(mods))
+                # stats = ( pv * multiplier [___, !!!here!!!] 1) + addidtives [HERE, ___] 0
+            return results
+
+        except IndexError:  # error handling / exceptions
+            raise IndexError(f"Index {index} out of range")
+        except RecursionError:
+            raise RecursionError(f"Recursion Error")
+    def stats_update(self):
+        for i in range(len(self.keys(all=True,modifer=True))):
+            # print(self.principal_values,self.resolve_modifiers(None,All=True) )
+            self.stats[self.keys(x=abs(i-1))]      =       self.principal_values[self.keys(x=abs(i-1))] + self.resolve_modifiers(self.keys(x=abs(i-1)))
+        return self.stats
+        # Currently incapable of using stats that do not exist in PRINCIPAL Values
 
 
 
@@ -184,78 +219,46 @@ class Stat_Block:
 
 
 
-    def stats_update(self, multiplication=True):
-        temp = {} # Initializes placeholder
-        self.modifiers[self.keys(0)] = self.converse_of_cut(0.588)
-        [self.converse_of_cut(0),self.converse_of_cut(0), self.converse_of_cut(0), self.converse_of_cut(0)]
+
+    def edit_modifier_singular(self, __list__ = list):
+        if isinstance(__list__, list):
+            self.modifiers[__list__[0]] = __list__[1]
+        else:
+            exception(f"This is not a list. {TypeError}", TypeError,ValueError)
+    # ----UNFINISHED!!!! ---------- #    # ----UNFINISHED!!!! ---------- #    # ----UNFINISHED!!!! ---------- #
+    # ----UNFINISHED!!!! ---------- #    # ----UNFINISHED!!!! ---------- #    # ----UNFINISHED!!!! ---------- #
+    # ----UNFINISHED!!!! ---------- #    # ----UNFINISHED!!!! ---------- #    # ----UNFINISHED!!!! ---------- #
+    def edit_modifier_enmasse(self, __dict__ = dict):
+        for i in self.modifiers & __dict__.keys():                  # Goes through all shared values
+            if isinstance(__dict__[i],list): # Is it a list?
+                self.modifiers[i] = [self.converse_of_cut(__dict__[i][0]), self.converse_of_cut(__dict__[i][1])]
+            else:
+                if isinstance(__dict__[i],str):
+                    self.modifiers[i] = [__dict__[i], self.converse_of_cut(0)]
+        else:                                                       # Unshared
+            tempset = __dict__.keys() - Slist
 
 
-    def edit_modifier_enmasse(self, __dict__ = dict): ### Don't forget to turn me off
-        
+            for i in tempset: # Adds missing keys into modifiers (with or without them being a string)
+                Slist.append(i)
+
+                if isinstance(__dict__[i],str):
+                    bit_me_a_break = [__dict__[i], self.converse_of_cut(0)]
+                else:
+                    trickery_hominid_parasite = self.converse_of_cut(__dict__[i])
+                    bit_me_a_break = [trickery_hominid_parasite,self.converse_of_cut(0)]
+                self.modifiers[i] = bit_me_a_break
 
 
+        for i in subtr(set(Slist),set(self.keys(modifer=True, all=True))):
+            if self.keys(i,modifer=True,all=True) not in Slist:
+                self.modifiers[i] = __dict__[i]
+            else:
+                temp_key = i
+                self.modifiers[temp_key] = temp_key
 
-        # output,temp = [],[]
-    #
-    #         if should_return_currentVAL:
-    #             output.append(self.modifiers)
-    #         # Sections = a list of STATS and their values ( can include addition and multiplication )
-    #         try:
-    #             SK = Sections.keys()
-    #             only_in_d1 = SK - self.keys(modifer=True, all=True)
-    #             only_in_d2 = self.keys(modifer=True, all=True) - SK
-    #             both_in_d1_and_d2 = set(self.keys(modifer=True, all=True)) & SK
-    #
-    #             if comparison:
-    #                 print(f"Keys that can only found in Sections: {only_in_d1}, and the keys only found in Modifiers: {only_in_d2}, finally the keys that are shown in both: {both_in_d1_and_d2}")
-    #
-    #             for k in list(SK): # make normal integers be placed in temp, ie sections(simplified) { 0 , [5,2], 9, 19, 20 } ====>>> temp = [ 0, False, 9, 19, 20 ]
-    #                 if not isinstance(Sections[k],list): # For single values without list tyoe values.
-    #                     temp.append(Sections[k])
-    #                 else:
-    #                     temp.append(False) # just spacing
-    #
-    #             for i in range(len(temp)): # Edits modifiers to become full integers where applicable
-    #                 print(f"{i}  temp is: {temp}   Sk is {SK}")
-    #                 if i:
-    #                     PLACEHOLDER = int(temp[i])
-    #                     if PLACEHOLDER and Slist[i] in Sections.keys():
-    #                         print(True)
-    #                         self.modifiers[self.keys(i,modifer=True)] = self.converse_of_cut(PLACEHOLDER)
-    #                     elif set(self.keys(modifer=True,all=True)) & set(temp):
-    #                         continue
-    #                 else:
-    #                     Slist.append(list(SK)[i])
-    #                     print(Slist)
-    #
-    #
-    #             for k in both_in_d1_and_d2:# Modifies the shared stats into lists.
-    #                 if isinstance(Sections[k],list) and len(Sections[k]) == 2:
-    #                     self.modifiers[k] = [self.converse_of_cut(Sections[k][0]), self.converse_of_cut(Sections[k][1])]
-    #
-    #                 print(self.modifiers)
-    #
-    #             print(list(SK))
-    #
-    #
-    #             output.append(self.modifiers)
-    #             return output
-    #         except TypeError:
-    #             return f"TypeError: {TypeError}"
+        return self.modifiers
 
-
-
-
-            # Pemdas ***MDAS*** Multi, divise, add, subtract
-
-
-        self.stats[self.keys()] = 0 # Set all Stats to 0, while Temp holds onto all previous values
-        # Expression solving IN PROGRESS ____________________________-
-
-
-        # Currently incapable of using stats that do not exist in PRINCIPAL Values
-
-        return self.stats
 
 
     def clear(self):
@@ -263,20 +266,6 @@ class Stat_Block:
         #  > should actually remove duplicates and or null values
         return
         #  WIP -- WIP -- WIP -- WIP -- WIP -- WIP -- WIP --
-
-    def edit_modifier_singular(self, should_return_currentVAL = False, modifier=None):
-        if should_return_currentVAL:
-            return self.modifiers[modifier]
-        return None
-        #  WIP -- WIP -- WIP -- WIP -- WIP -- WIP -- WIP --
-    def edit_modifier_enmasse(self, Sections , should_return_currentVAL = False):
-        #Sections = a list of STATS and their values ( can include addition/subtraction )
-        return
-        #  WIP -- WIP -- WIP -- WIP -- WIP -- WIP -- WIP --
-
-
-
-
     def principal_randomizer(self, howmuchrandomness):
         # Purpose and stuff:
         #           WILL Add some variability to health or def for monsters and bosses could have a (slightly) higher range of variability
@@ -288,66 +277,50 @@ class Stat_Block:
         #   WIP --  WIP -- WIP -- WIP -- WIP -- WIP --
         return
 
-
-p = Stat_Block(Slist, [1,1])
-print(p.get_stats(), "P.print")
-print(p.stats_update())
-
+# p = Stat_Block(Slist, [1,1,100,100])
+# print(p.get_stats(), "p.print_stats")
+# print(p.modifiers)
+# print(p.stats_update(), "p.Stats_Update")
+# print(p.edit_modifier_enmasse({Slist[0]:p.converse_of_cut(900),'LUCK':p.converse_of_cut(i=777),'SCON':876,Slist[1]:[900,2]}), "p.Edit_Enmasse")
+# print(p.resolve_modifiers(None,All=True),f"\n{Slist}   <<<<<--THIS IS A LABELING WITHIN LINE 283!!!! ")
 # Eventual '*Play*' Area   BELOW
 
-
-# while True:
-#     break
-
-
-
-
-
-
-# Notes from last time:
-
-
-
-
-
-# Allow the stats to 'Update' every time Modifiers are changed
-# Always add a blank value or set a default upon adding a new SLIST stat into the modifiers
-# When Modifiers gains new keys (new stat || types) also require the principal values for the new stat, and add the new key to Stats
-# add multiplicative, divisive, additive, and subtractive SPACERS that function in converse_of_cut
-
-
+player = Stat_Block(Slist, [1, 1,20,20])
+opponent = Stat_Block(Slist,[1,0, 5, 5])
+while True: #Proof of concept
+    if player.get_stats_singular(Slist[2]) >= 1:
+        print("\n","---"*10)
+        print(' Player' + ' '*7 + 'Enemy')
+        print(opponent.get_stats())
+        for i in Slist:
+            A,B = player.get_stats_singular(i), opponent.get_stats_singular(i)
+            if A is None:
+                A = ""
+            if B is None:
+                B = ""
+            if A != "" and B != "":
+                print(f'{i}:{" "* (7-(len(i)))}{A}{" " * (8 - (len(str(player.get_stats_singular(i)))))}{B}')
+        DMG = player.get_stats_singular('ATCK') - (  opponent.get_stats_singular('DEF')/2  )
+        print(opponent.resolve_modifiers('DMG',advanced=True))
+        opponent.edit_modifier_singular(['HP',int(opponent.get_stats_singular('HP')) - int(DMG)])
+        print(f"Player attacks! Dealt {DMG} damage to enemy({opponent.get_stats_singular('HP')}/{opponent.get_stats_singular('MAXHP')})")
 
 
-
-# Completed
-
-#    1.20.2026 (January 20, 2026)
-
-# Fixed the 'first' keys function to be lists when outputting all keys instead of a hot mess of strings.
-
-#    1.07.2026 (January 7, 2026) -------------
-
-# Rewrote some notes
-# A wild Logan has been Aqcuired!
-# I have begun work on stats_updatew
+        # player.stats_update()
 
 
-#     12.17.2025 (December 17, 2025) -----
+# 'CYCLe' of the game --------------------------------------- agony.com/triple_decker-couch/
+    #Create monster
+    # Player attack / def > enemy attack/def
+    # 1 Player decides to ATCk or DEF from enemy in turn based fashion, knowing the enemies next action for strategizing player reactions
+    # 2 Automatically attck > Enemy attack, basically a caveman beating another monster-shaped caveman with clubs back and forth, DMG is calculated based on ATCK - (opposing DEF/2)
+    # Or add both, IDK.\_> ^^ <_/
+        # Repeat until death or enemy kill
+            # on death reset stats and start cycle from beginning
+            # On kill increase ATCK or DEF by 1 and  enemy stats increase slightly after a certain amount are killed [1,0,5,5] --> 5 kill later --> [2,4,3,3]
 
-# Fixed cut and allow the transition of values to - && - from strings w/ spacing and specific formatting [I.E. Fneg, Fpos, for floatingpoint values(IE decimals)]# Converse-of-cut: will change a number into its string equivalent; to be used with Cut()
-# Added floating point functionality to 'Cut"
-#   > Allows the use of decimals in the format of a string to be cut out of said string
-# Remove the values drawn out of PRINCIPAL VALUES out of MODIFIERS and only keep modifiers as a string that can be cut out by CUT
 
-#     12.10.2025 (December 10, 2025) -----
+#### TO DO
 
-# create modifying "string" for modifiers - IE " 1i99928 "
-#   Follows the binary style of a prefix of 1 or 0
-    # 1 is negative
-    # 0 is positive
-        #               To access base integer the string must be cut from it, then changed into an integer using int(), and finally multiplied by -1 respectively.
-#   -- -- will be used to create MODIFIER dictionary (#), using BASE STATS (*IN PROGRESS*), then the reformated integer ^ as a two-part list for each individual stat
-    # After 'modifiers' dictionary is created, the STATS will be changed applying the integer and base values
-
-# Make a string for applying negative and positive numbers and do as the notes say
-# Fix the issue of inputting base stats in its entirety as a string, and reformat this system by using the ^ above
+# FIX max HP equalling 0
+# Fix HP not being updated properly after being hit

@@ -38,7 +38,7 @@ class Stat_Block:
         self.stats = {}
         self.principal_values.setdefault(Slist[0],base_values[0]) #ATCk
         self.principal_values.setdefault(Slist[1],base_values[1]) #DEF
-        self.principal_values.setdefault(Slist[2],base_values[2]) #HP
+        self.principal_values.setdefault(Slist[2], base_values[2]) #HP
         self.principal_values.setdefault(Slist[3], base_values[3]) #MAXHP
         # What it should be: (EX has ATCK + DEF by default) { "ATCK" : 5 , "DEF", 7 }
         # > Basically a constant amongst all Statblocks
@@ -154,7 +154,8 @@ class Stat_Block:
     def get_stats_singular(self, search): #returns the stat value of the input Key
         search = str(search)
         if search in self.stats:     # Error prevention: Stat doesn't exist in STATS! - gud job past Connor-a-old-man.
-            return self.stats[search]
+
+            return self.cut(self.stats[search])
     def get_stats(self):
         return self.stats
     def resolve_modifiers(self,search, advanced=False, * ,index = None,All=False):
@@ -168,7 +169,6 @@ class Stat_Block:
                     self.principal_values[i] = 0
 
             for key in keys:
-                print(f"key: {key}\npv is: {self.principal_values}Mods:  {self.modifiers}")
                 pv = self.principal_values[key]
 
                 mods = self.modifiers[key]
@@ -207,12 +207,12 @@ class Stat_Block:
             raise RecursionError(f"Recursion Error")
     def stats_update(self):
         for i in range(len(self.keys(all=True,modifer=True))):
-            # print(self.principal_values,self.resolve_modifiers(None,All=True) )
             self.stats[self.keys(x=abs(i-1))]      =       self.principal_values[self.keys(x=abs(i-1))] + self.resolve_modifiers(self.keys(x=abs(i-1)))
         return self.stats
         # Currently incapable of using stats that do not exist in PRINCIPAL Values
-
-
+    def change_stats_hp(self, x):
+        self.stats[Slist[2]] = self.converse_of_cut(x)
+        return self.stats
 
 
 
@@ -287,28 +287,27 @@ class Stat_Block:
 # print(p.resolve_modifiers(None,All=True),f"\n{Slist}   <<<<<--THIS IS A LABELING WITHIN LINE 283!!!! ")
 # Eventual '*Play*' Area   BELOW
 
-player = Stat_Block(Slist, [1, 1,20,20])
-opponent = Stat_Block(Slist,[1,0, 5, 5])
-while True: #Proof of concept
-    if player.get_stats_singular(Slist[2]) >= 1:
-        print("\n","---"*10)
-        print(' Player' + ' '*7 + 'Enemy')
-        print(opponent.get_stats())
-        for i in Slist:
-            A,B = player.get_stats_singular(i), opponent.get_stats_singular(i)
-            if A is None:
-                A = ""
-            if B is None:
-                B = ""
-            if A != "" and B != "":
-                print(f'{i}:{" "* (7-(len(i)))}{A}{" " * (8 - (len(str(player.get_stats_singular(i)))))}{B}')
-        DMG = player.get_stats_singular('ATCK') - (  opponent.get_stats_singular('DEF')/2  )
-        print(opponent.resolve_modifiers('DMG',advanced=True))
-        opponent.edit_modifier_singular(['HP',int(opponent.get_stats_singular('HP')) - int(DMG)])
-        print(f"Player attacks! Dealt {DMG} damage to enemy({opponent.get_stats_singular('HP')}/{opponent.get_stats_singular('MAXHP')})")
-
-
-        # player.stats_update()
+player = Stat_Block(Slist, [1, 1, 0,20])
+opponent = Stat_Block(Slist,[1,0, 0, 5])
+player.change_stats_hp(20)
+opponent.change_stats_hp(5)
+player.stats['MAXHP'] = 20
+opponent.stats['MAXHP'] = 5
+while  player.get_stats_singular(Slist[2]) >= 1 and opponent.get_stats_singular(Slist[2]) >0: #Proof of concept
+    print("\n","---"*10)
+    print(' Player' + ' '*7 + 'Enemy')
+    for i in Slist:
+        A,B = player.get_stats_singular(i), opponent.get_stats_singular(i)
+        if A is None:
+            A = ""
+        if B is None:
+            B = ""
+        if A != "" and B != "":
+            print(f'{i}:{" "* (7-(len(i)))}{A}{" " * (8 - (len(str(player.get_stats_singular(i)))))}{B}')
+    DMG = player.get_stats_singular('ATCK') - (  opponent.get_stats_singular('DEF')/2  )
+    opponent.change_stats_hp(opponent.get_stats_singular('HP') - int(DMG))
+    print(f"Player attacks! Dealt {int(DMG)} damage to enemy({opponent.get_stats_singular('HP')}/{opponent.get_stats_singular('MAXHP')})")
+    # player.stats_update()
 
 
 # 'CYCLe' of the game --------------------------------------- agony.com/triple_decker-couch/
